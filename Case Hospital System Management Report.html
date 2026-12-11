@@ -1,0 +1,3594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Hospital System Management Report</title>
+<style>
+    :root {
+        --primary: #1976D2;
+        --success: #2E7D32;
+        --warning: #F57C00;
+        --danger: #D32F2F;
+        --purple: #7B1FA2;
+        --teal: #0097A7;
+        --bg: #F4F7FB;
+        --card-bg: #FFFFFF;
+        --text: #152238;
+        --muted: #607289;
+        --border: #DCE3EC;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--text);
+        background-color: var(--bg);
+        margin: 0;
+        padding: 30px;
+        line-height: 1.5;
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+    .header h1 { margin: 0 0 6px 0; font-size: 26px; color: var(--primary); }
+    .header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .privacy-banner {
+        padding: 12px 18px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        font-size: 14px;
+    }
+    .privacy-active { background-color: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; }
+    .privacy-inactive { background-color: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .kpi-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .kpi-card .val { font-size: 28px; font-weight: bold; color: var(--primary); margin-bottom: 4px; }
+    .kpi-card .lbl { font-size: 13px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .kpi-card.kpi-danger .val { color: var(--danger); }
+    .kpi-card.kpi-success .val { color: var(--success); }
+    .kpi-card.kpi-warning .val { color: var(--warning); }
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .card h2, .card h3 {
+        margin-top: 0;
+        margin-bottom: 16px;
+        font-size: 18px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+    }
+    .chart-container { margin: 16px 0; }
+    .chart-row {
+        display: grid;
+        grid-template-columns: 220px 1fr 120px;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .chart-label { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chart-bar-wrap { background: #EDF2F7; height: 18px; border-radius: 9px; overflow: hidden; }
+    .chart-bar { height: 100%; border-radius: 9px; transition: width 0.3s; }
+    .chart-val { font-size: 13px; text-align: right; }
+    .legend-box {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .pie-layout { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
+    .pie-chart { width: 220px; height: 220px; border-radius: 50%; border: 8px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.12); }
+    .pie-legend { display: grid; gap: 8px; border-top: 0; margin-top: 0; padding-top: 0; }
+    .line-chart { width: 100%; height: auto; min-height: 250px; overflow: visible; }
+    .axis-label { fill: #607289; font-size: 11px; }
+    .axis-title { fill: #526276; font-size: 12px; font-weight: 600; }
+    .point-label { fill: #152238; font-size: 11px; font-weight: 700; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 10px;
+    }
+    th, td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+    th { background: #F8FAFC; color: var(--muted); font-weight: 600; }
+    tr:hover { background-color: #F8FAFC; }
+    .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+    .badge-confirmed, .badge-sent { background: #E8F5E9; color: #2E7D32; }
+    .badge-pending, .badge-skipped { background: #FFF3E0; color: #E65100; }
+    .badge-cancelled, .badge-failed { background: #FFEBEE; color: #C62828; }
+    .badge-primary { background: #E3F2FD; color: #1565C0; }
+    .muted { color: var(--muted); }
+    .text-center { text-align: center; }
+    code { background: #ECEFF1; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    @media print {
+        body { background: #fff; padding: 0; }
+        .card { break-inside: avoid; box-shadow: none; }
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>🏥 Case Hospital</h1>
+        <p>AI Appointment & Patient Support System — Management & Analytics Report</p>
+    </div>
+    <div style="text-align: right;">
+        <p><b>Generated:</b> 2026-09-14T16:37:52.429808+00:00</p>
+        <p><small class="muted">Status: OPERATIONAL</small></p>
+    </div>
+</div>
+
+<div class="privacy-banner privacy-active">🛡️ <b>PII Anonymization Enabled:</b> All patient names, phone numbers, email addresses, and IP addresses have been masked in accordance with healthcare data protection guidelines.</div>
+
+<!-- EXECUTIVE KPI SUMMARY -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="val">474</div>
+        <div class="lbl">Total Chat Sessions</div>
+    </div>
+    <div class="kpi-card kpi-success">
+        <div class="val">461</div>
+        <div class="lbl">Successful Chats</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+        <div class="val">3 <small style="font-size:16px;">(0.6%)</small></div>
+        <div class="lbl">Error Fallback Chats</div>
+    </div>
+    <div class="kpi-card kpi-warning">
+        <div class="val">10 <small style="font-size:16px;">(2.1%)</small></div>
+        <div class="lbl">Slow Responses (>8s)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="val">824 ms</div>
+        <div class="lbl">Avg Response Time</div>
+    </div>
+    <div class="kpi-card">
+        <div class="val">42</div>
+        <div class="lbl">Total Appointments</div>
+    </div>
+    <div class="kpi-card kpi-success">
+        <div class="val">39</div>
+        <div class="lbl">Confirmed Bookings</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+        <div class="val">3</div>
+        <div class="lbl">Cancelled Bookings</div>
+    </div>
+    <div class="kpi-card">
+        <div class="val">53</div>
+        <div class="lbl">Unique Visitor IPs</div>
+    </div>
+    <div class="kpi-card">
+        <div class="val">53</div>
+        <div class="lbl">Feedback Submissions</div>
+    </div>
+</div>
+
+<!-- SECTION 1: CHAT QUALITY & RESOLUTION VISUALIZATIONS -->
+<div class="grid-2">
+    
+    <div class="card pie-card">
+        <h3>Chat Response Outcome &amp; Fallback Breakdown</h3>
+        <div class="pie-layout">
+            <div class="pie-chart" style="background: conic-gradient(#2E7D32 0.00deg 350.13deg, #D32F2F 350.13deg 352.41deg, #F57C00 352.41deg 360.00deg);" role="img" aria-label="Chat Response Outcome &amp; Fallback Breakdown"></div>
+            <div class="legend-box pie-legend"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Successful Responses: <b>461</b> (97.3%)</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>Error / Fallback Responses: <b>3</b> (0.6%)</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Slow Responses (&gt;8s): <b>10</b> (2.1%)</div></div>
+        </div>
+    </div>
+    
+    
+    <div class="card">
+        <h3>Response Latency Distribution</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="&lt; 1s (Fast)">&lt; 1s (Fast)</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>382</b> <small>(83.6%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="1-3s (Normal)">1-3s (Normal)</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.9%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>57</b> <small>(12.5%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="3-8s (Moderate)">3-8s (Moderate)</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 2.1%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>8</b> <small>(1.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="&gt; 8s (Slow)">&gt; 8s (Slow)</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 2.6%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>10</b> <small>(2.2%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>&lt; 1s (Fast)</div><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>1-3s (Normal)</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>3-8s (Moderate)</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>&gt; 8s (Slow)</div></div>
+    </div>
+    
+</div>
+
+<!-- SECTION 2: APPOINTMENTS & SERVICES VISUALIZATIONS -->
+<div class="grid-2">
+    
+    <div class="card">
+        <h3>Appointments by Service Specialty</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="General Check-up">General Check-up</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 71.4%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>5</b> <small>(11.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Dentistry">Dentistry</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 57.1%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>4</b> <small>(9.5%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Enock Onsare">Enock Onsare</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.3%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(2.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Radiology">Radiology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Physician">Physician</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 42.9%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>3</b> <small>(7.1%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Cardiology">Cardiology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Nephrology">Nephrology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 57.1%; background-color: #C2185B;"></div>
+            </div>
+            <span class="chart-val"><b>4</b> <small>(9.5%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Oncology">Oncology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #388E3C;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Nutritionist">Nutritionist</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #5D4037;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Pet Scan">Pet Scan</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #0288D1;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Neurology">Neurology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.3%; background-color: #6A1B9A;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(2.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Optical">Optical</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #00838F;"></div>
+            </div>
+            <span class="chart-val"><b>7</b> <small>(16.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Gynaecology">Gynaecology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #EF6C00;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Urology">Urology</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 28.6%; background-color: #AD1457;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(4.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Physiotherapist">Physiotherapist</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.3%; background-color: #4527A0;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(2.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Orthopedic">Orthopedic</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.3%; background-color: #00695C;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(2.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Imaging">Imaging</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.3%; background-color: #9E9D24;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(2.4%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>General Check-up</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Dentistry</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Enock Onsare</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>Radiology</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>Physician</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>Cardiology</div><div class="legend-item"><span class="legend-dot" style="background:#C2185B"></span>Nephrology</div><div class="legend-item"><span class="legend-dot" style="background:#388E3C"></span>Oncology</div><div class="legend-item"><span class="legend-dot" style="background:#5D4037"></span>Nutritionist</div><div class="legend-item"><span class="legend-dot" style="background:#0288D1"></span>Pet Scan</div><div class="legend-item"><span class="legend-dot" style="background:#6A1B9A"></span>Neurology</div><div class="legend-item"><span class="legend-dot" style="background:#00838F"></span>Optical</div><div class="legend-item"><span class="legend-dot" style="background:#EF6C00"></span>Gynaecology</div><div class="legend-item"><span class="legend-dot" style="background:#AD1457"></span>Urology</div><div class="legend-item"><span class="legend-dot" style="background:#4527A0"></span>Physiotherapist</div><div class="legend-item"><span class="legend-dot" style="background:#00695C"></span>Orthopedic</div><div class="legend-item"><span class="legend-dot" style="background:#9E9D24"></span>Imaging</div></div>
+    </div>
+    
+    
+    <div class="card">
+        <h3>Appointment Status Distribution</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Confirmed Bookings">Confirmed Bookings</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>39</b> <small>(92.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Pending Bookings">Pending Bookings</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Cancelled Bookings">Cancelled Bookings</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 7.7%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>3</b> <small>(7.1%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Confirmed Bookings</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Pending Bookings</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>Cancelled Bookings</div></div>
+    </div>
+    
+</div>
+
+<!-- SECTION 2b: CONFIRMED BOOKINGS BY LANGUAGE & PREFERRED TIME SLOTS -->
+<div class="grid-2">
+    
+    <div class="card pie-card">
+        <h3>Confirmed Bookings: English vs Swahili</h3>
+        <div class="pie-layout">
+            <div class="pie-chart" style="background: conic-gradient(#1976D2 0.00deg 360.00deg);" role="img" aria-label="Confirmed Bookings: English vs Swahili"></div>
+            <div class="legend-box pie-legend"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>English: <b>39</b> (100.0%)</div></div>
+        </div>
+    </div>
+    
+    
+    <div class="card">
+        <h3>Most Preferred / Booked Time Slots</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="09:00">09:00</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>12</b> <small>(30.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="09:30">09:30</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 91.7%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>11</b> <small>(28.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="16:30">16:30</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 58.3%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>7</b> <small>(17.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="16:00">16:00</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 41.7%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>5</b> <small>(12.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="10:00">10:00</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 33.3%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>4</b> <small>(10.3%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>09:00</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>09:30</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>16:30</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>16:00</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>10:00</div></div>
+    </div>
+    
+</div>
+
+
+<!-- SECTION 3: LANGUAGE USAGE & EMAIL NOTIFICATIONS -->
+<div class="grid-2">
+    
+    <div class="card">
+        <h3>Language Distribution</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="english">english</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>430</b> <small>(90.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="swahili">swahili</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 10.2%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>44</b> <small>(9.3%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>english</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>swahili</div></div>
+    </div>
+    
+    
+    <div class="card">
+        <h3>Email Confirmation Delivery Status</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Delivered / Sent">Delivered / Sent</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Failed Delivery">Failed Delivery</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Skipped (No SMTP)">Skipped (No SMTP)</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #757575;"></div>
+            </div>
+            <span class="chart-val"><b>40</b> <small>(100.0%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Delivered / Sent</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>Failed Delivery</div><div class="legend-item"><span class="legend-dot" style="background:#757575"></span>Skipped (No SMTP)</div></div>
+    </div>
+    
+</div>
+
+<!-- SECTION 4: LANGUAGE ANALYTICS -->
+
+    <div class="card">
+        <h2>🗣️ Language Analytics</h2>
+        <p><b>Total language-classified chats:</b> 474 "
+        f"| <b>English:</b> 430 (97.2% success) "
+        f"| <b>Swahili:</b> 44 (97.7% success)</p>
+        <p><b>English to Swahili switches:</b> 13 (100.0%) "
+        f"| <b>Swahili to English switches:</b> 16 (100.0%)</p>
+        <div class="grid-2">
+            
+    <div class="card">
+        <h3>Chats by Language</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="english">english</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>430</b> <small>(90.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="swahili">swahili</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 10.2%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>44</b> <small>(9.3%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>english</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>swahili</div></div>
+    </div>
+    
+            
+    <div class="card">
+        <h3>Successful Responses by Language</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="English successful">English successful</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>418</b> <small>(90.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Swahili successful">Swahili successful</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 10.3%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>43</b> <small>(9.3%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>English successful</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>Swahili successful</div></div>
+    </div>
+    
+            
+    <div class="card">
+        <h3>Language Switches</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="English to Swahili">English to Swahili</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 81.2%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>13</b> <small>(44.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Swahili to English">Swahili to English</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #C2185B;"></div>
+            </div>
+            <span class="chart-val"><b>16</b> <small>(55.2%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>English to Swahili</div><div class="legend-item"><span class="legend-dot" style="background:#C2185B"></span>Swahili to English</div></div>
+    </div>
+    
+        </div>
+    </div>
+    
+
+<!-- SECTION 5: SYSTEM PERFORMANCE ANALYTICS -->
+
+    <div class="card">
+        <h2>⚙️ System Performance Analytics</h2>
+        <p><b>Average response time:</b> 824 ms | <b>Fastest daily average:</b> 232 ms | <b>Slowest daily average:</b> 1478 ms | <b>Days measured:</b> 8</p>
+        <p class="muted">Daily averages and fallback counts are based on timed chat records stored by the system.</p>
+        
+    <div class="card line-card">
+        <h3>System Performance: Average Response Time by Day (ms)</h3>
+        <svg class="line-chart" viewBox="0 0 760 300" role="img" aria-label="System Performance: Average Response Time by Day (ms)">
+            <line x1="58" y1="238" x2="740" y2="238" stroke="#DCE3EC" stroke-width="1"/><text x="50" y="242" text-anchor="end" class="axis-label">0</text><line x1="58" y1="185.5" x2="740" y2="185.5" stroke="#DCE3EC" stroke-width="1"/><text x="50" y="189.5" text-anchor="end" class="axis-label">370</text><line x1="58" y1="133.0" x2="740" y2="133.0" stroke="#DCE3EC" stroke-width="1"/><text x="50" y="137.0" text-anchor="end" class="axis-label">739</text><line x1="58" y1="80.5" x2="740" y2="80.5" stroke="#DCE3EC" stroke-width="1"/><text x="50" y="84.5" text-anchor="end" class="axis-label">1108</text><line x1="58" y1="28" x2="740" y2="28" stroke="#DCE3EC" stroke-width="1"/><text x="50" y="32" text-anchor="end" class="axis-label">1478</text>
+            <polyline points="58.0,64.1 155.4,112.3 252.9,28.0 350.3,91.7 447.7,161.3 545.1,205.0 642.6,186.4 740.0,149.6" fill="none" stroke="#1976D2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="58.0" cy="64.1" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="58.0" y="54.1" text-anchor="middle" class="point-label">1224</text><text x="58.0" y="275" text-anchor="middle" class="axis-label">2026-09-06</text><circle cx="155.4" cy="112.3" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="155.4" y="102.3" text-anchor="middle" class="point-label">885</text><text x="155.4" y="275" text-anchor="middle" class="axis-label">2026-09-07</text><circle cx="252.9" cy="28.0" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="252.9" y="18.0" text-anchor="middle" class="point-label">1478</text><text x="252.9" y="275" text-anchor="middle" class="axis-label">2026-09-08</text><circle cx="350.3" cy="91.7" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="350.3" y="81.7" text-anchor="middle" class="point-label">1030</text><text x="350.3" y="275" text-anchor="middle" class="axis-label">2026-09-09</text><circle cx="447.7" cy="161.3" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="447.7" y="151.3" text-anchor="middle" class="point-label">540</text><text x="447.7" y="275" text-anchor="middle" class="axis-label">2026-09-10</text><circle cx="545.1" cy="205.0" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="545.1" y="195.0" text-anchor="middle" class="point-label">232</text><text x="545.1" y="275" text-anchor="middle" class="axis-label">2026-09-11</text><circle cx="642.6" cy="186.4" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="642.6" y="176.4" text-anchor="middle" class="point-label">363</text><text x="642.6" y="275" text-anchor="middle" class="axis-label">2026-09-12</text><circle cx="740.0" cy="149.6" r="4" fill="#fff" stroke="#1976D2" stroke-width="3"/><text x="740.0" y="139.6" text-anchor="middle" class="point-label">622</text><text x="740.0" y="275" text-anchor="middle" class="axis-label">2026-09-13</text>
+            <text x="58" y="16" class="axis-title">Value</text>
+            <text x="380.0" y="298" text-anchor="middle" class="axis-title">Date</text>
+        </svg>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>System Performance: Average Response Time by Day (ms)</div></div>
+    </div>
+    
+        <div class="grid-2">
+            
+    <div class="card">
+        <h3>Average Response Time by Day (ms)</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-06">2026-09-06</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 82.8%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>1224.0</b> <small>(19.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-07">2026-09-07</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 59.9%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>885.0</b> <small>(13.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-08">2026-09-08</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>1478.0</b> <small>(23.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-09">2026-09-09</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 69.7%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>1030.0</b> <small>(16.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-10">2026-09-10</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 36.5%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>540.0</b> <small>(8.5%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-11">2026-09-11</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 15.7%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>232.0</b> <small>(3.6%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-12">2026-09-12</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 24.6%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>363.0</b> <small>(5.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-13">2026-09-13</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 42.1%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>622.0</b> <small>(9.8%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>2026-09-06</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>2026-09-07</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>2026-09-08</div><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>2026-09-09</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>2026-09-10</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>2026-09-11</div><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>2026-09-12</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>2026-09-13</div></div>
+    </div>
+    
+            
+    <div class="card">
+        <h3>Error / Fallback Responses by Day</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-06">2026-09-06</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-07">2026-09-07</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-08">2026-09-08</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #C2185B;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-09">2026-09-09</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>3</b> <small>(100.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-10">2026-09-10</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-11">2026-09-11</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #C2185B;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-12">2026-09-12</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="2026-09-13">2026-09-13</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 0.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>0</b> <small>(0.0%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>2026-09-06</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>2026-09-07</div><div class="legend-item"><span class="legend-dot" style="background:#C2185B"></span>2026-09-08</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>2026-09-09</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>2026-09-10</div><div class="legend-item"><span class="legend-dot" style="background:#C2185B"></span>2026-09-11</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>2026-09-12</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>2026-09-13</div></div>
+    </div>
+    
+        </div>
+    </div>
+    
+
+<!-- SECTION 6: FEEDBACK STATISTICS & VISUAL ANALYSIS -->
+
+    <div class="card">
+        <h2>📊 Feedback Statistics & Visual Analysis</h2>
+        <p><b>Total submissions:</b> 53 | <b>Average rating:</b> 3.87 / 5 | <b>Average effort rating:</b> 3.87 / 5</p>
+        <p class="muted">Each bar includes its response count and percentage of responses for that question. Colors identify answer categories in the legend.</p>
+        <div class="grid-2">
+    <div class="card">
+        <h3>Functions used</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Both">Both</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>28</b> <small>(48.3%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Hospital information / customer support">Hospital information / customer support</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 53.6%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>15</b> <small>(25.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Appointment booking">Appointment booking</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 53.6%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>15</b> <small>(25.9%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>Both</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Hospital information / customer support</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Appointment booking</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Booking completed successfully?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 17.6%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>6</b> <small>(11.3%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Not applicable">Not applicable</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 35.3%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>12</b> <small>(22.6%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Yes">Yes</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>34</b> <small>(64.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Partly">Partly</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 2.9%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(1.9%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>No</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Not applicable</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Yes</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>Partly</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Information accurate &amp; sourced?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Partly">Partly</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 48.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>12</b> <small>(22.6%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 24.0%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>6</b> <small>(11.3%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Yes">Yes</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>25</b> <small>(47.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Not applicable">Not applicable</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 40.0%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>10</b> <small>(18.9%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>Partly</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>No</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Yes</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>Not applicable</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Honest when KB had no answer?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Partly">Partly</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 42.3%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>11</b> <small>(20.8%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 38.5%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>10</b> <small>(18.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Not applicable">Not applicable</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>26</b> <small>(49.1%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Yes">Yes</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 23.1%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>6</b> <small>(11.3%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>Partly</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>No</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Not applicable</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>Yes</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Queue recommendations useful?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Yes, I chose a lower-wait slot">Yes, I chose a lower-wait slot</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>27</b> <small>(50.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Not applicable">Not applicable</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 51.9%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>14</b> <small>(26.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Useful, but I chose another time">Useful, but I chose another time</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 37.0%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>10</b> <small>(18.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 7.4%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(3.8%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>Yes, I chose a lower-wait slot</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Not applicable</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Useful, but I chose another time</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>No</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Consistent preferred language?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Yes">Yes</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>47</b> <small>(88.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Partly">Partly</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 8.5%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>4</b> <small>(7.5%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 4.3%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(3.8%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>Yes</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Partly</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>No</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Misread what user wanted?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>42</b> <small>(79.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="More than once">More than once</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 11.9%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>5</b> <small>(9.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Once">Once</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 14.3%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>6</b> <small>(11.3%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>No</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>More than once</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Once</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Concerned about personal details?</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="No">No</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #1976D2;"></div>
+            </div>
+            <span class="chart-val"><b>44</b> <small>(83.0%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Some concerns">Some concerns</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 15.9%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>7</b> <small>(13.2%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Yes">Yes</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 4.5%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>2</b> <small>(3.8%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#1976D2"></span>No</div><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Some concerns</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Yes</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Natural / Low-Effort Rating Distribution (1 = Difficult, 5 = Effortless)</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Score 1">Score 1</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 4.3%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(1.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Score 2">Score 2</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 13.0%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>3</b> <small>(5.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Score 3">Score 3</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 52.2%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>12</b> <small>(22.6%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Score 4">Score 4</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>23</b> <small>(43.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Score 5">Score 5</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 60.9%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>14</b> <small>(26.4%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Score 1</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>Score 2</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Score 3</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>Score 4</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>Score 5</div></div>
+    </div>
+    
+    <div class="card">
+        <h3>Overall Feedback Rating Distribution (1-5)</h3>
+        <div class="chart-container">
+        <div class="chart-row">
+            <span class="chart-label" title="Rating 1">Rating 1</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 4.3%; background-color: #2E7D32;"></div>
+            </div>
+            <span class="chart-val"><b>1</b> <small>(1.9%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Rating 2">Rating 2</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 13.0%; background-color: #D32F2F;"></div>
+            </div>
+            <span class="chart-val"><b>3</b> <small>(5.7%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Rating 3">Rating 3</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 52.2%; background-color: #F57C00;"></div>
+            </div>
+            <span class="chart-val"><b>12</b> <small>(22.6%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Rating 4">Rating 4</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 100.0%; background-color: #7B1FA2;"></div>
+            </div>
+            <span class="chart-val"><b>23</b> <small>(43.4%)</small></span>
+        </div>
+        
+        <div class="chart-row">
+            <span class="chart-label" title="Rating 5">Rating 5</span>
+            <div class="chart-bar-wrap">
+                <div class="chart-bar" style="width: 60.9%; background-color: #0097A7;"></div>
+            </div>
+            <span class="chart-val"><b>14</b> <small>(26.4%)</small></span>
+        </div>
+        </div>
+        <div class="legend-box"><div class="legend-item"><span class="legend-dot" style="background:#2E7D32"></span>Rating 1</div><div class="legend-item"><span class="legend-dot" style="background:#D32F2F"></span>Rating 2</div><div class="legend-item"><span class="legend-dot" style="background:#F57C00"></span>Rating 3</div><div class="legend-item"><span class="legend-dot" style="background:#7B1FA2"></span>Rating 4</div><div class="legend-item"><span class="legend-dot" style="background:#0097A7"></span>Rating 5</div></div>
+    </div>
+    </div>
+    </div>
+    
+
+<!-- SECTION 7: COMPLETE APPOINTMENTS TABLE (ALL BOOKED, PENDING, CANCELLED) -->
+<div class="card">
+    <h2>📅 Complete Appointments Record (Booked, Pending & Cancelled)</h2>
+    <p class="muted">All appointment bookings stored in the hospital scheduling database with current status and patient references.</p>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Patient</th>
+                    <th>Specialty</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Contact Info</th>
+                    <th>Est. Wait</th>
+                    <th>Notes / Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td><b>APT_0002</b></td>
+                <td>T********* P*****<br><small class="muted">ID: 19*99</small></td>
+                <td><b>checkup</b></td>
+                <td>2026-09-07T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>+821*******01<br><small class="muted">t********p@gmail.com</small></td>
+                <td>0 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0001</b></td>
+                <td>K***** K*****<br><small class="muted">ID: 28****87</small></td>
+                <td><b>Dentistry</b></td>
+                <td>2026-09-08T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****98<br><small class="muted">k******m@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0009</b></td>
+                <td>E**** O*****<br><small class="muted">ID: 22****78</small></td>
+                <td><b>Enock Onsare</b></td>
+                <td>2026-09-09T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>254*******59<br><small class="muted">o*********k@gmail.com</small></td>
+                <td>11 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0004</b></td>
+                <td>L****<br><small class="muted">ID: 28****59</small></td>
+                <td><b>checkup</b></td>
+                <td>2026-09-09T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>+254*******17<br><small class="muted">l****w@rocketmail.com</small></td>
+                <td>0 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0008</b></td>
+                <td>S**** M****<br><small class="muted">ID: 65****21</small></td>
+                <td><b>Radiology</b></td>
+                <td>2026-09-11T10:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>073*****16<br><small class="muted">s*****o@gmail.com</small></td>
+                <td>20 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0018</b></td>
+                <td>J*** W******<br><small class="muted">ID: 29****61</small></td>
+                <td><b>Physician</b></td>
+                <td>2026-09-11T16:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>076*****06<br><small class="muted">w*******b@gmail.com</small></td>
+                <td>12 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0028</b></td>
+                <td>R***** K*****<br><small class="muted">ID: 41***53</small></td>
+                <td><b>Cardiologist</b></td>
+                <td>2026-09-11T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>073*****13<br><small class="muted">k**********n@gmail.com</small></td>
+                <td>12 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0013</b></td>
+                <td>W********* O***<br><small class="muted">ID: 62****03</small></td>
+                <td><b>Renal</b></td>
+                <td>2026-09-14T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>078*****38<br><small class="muted">o************n@gmail.com</small></td>
+                <td>14 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0032</b></td>
+                <td>J*** N**** K*****<br><small class="muted">ID: 73****46</small></td>
+                <td><b>Dentistry</b></td>
+                <td>2026-09-14T16:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>254*******57<br><small class="muted">j******2@gmail.com</small></td>
+                <td>22 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0027</b></td>
+                <td>R***** M*******<br><small class="muted">ID: 37****91</small></td>
+                <td><b>X-Ray</b></td>
+                <td>2026-09-14T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>077*****83<br><small class="muted">r*******i@gmail.com</small></td>
+                <td>22 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0006</b></td>
+                <td>G*** m******<br><small class="muted">ID: 27**37</small></td>
+                <td><b>Renal</b></td>
+                <td>2026-09-15T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****14<br><small class="muted">j********i@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0007</b></td>
+                <td>G*** m******<br><small class="muted">ID: 27**37</small></td>
+                <td><b>Oncology</b></td>
+                <td>2026-09-15T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****14<br><small class="muted">j********i@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0010</b></td>
+                <td>F**** K*****<br><small class="muted">ID: 29****31</small></td>
+                <td><b>Cardiology</b></td>
+                <td>2026-09-15T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****68<br><small class="muted">f*********h@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0038</b></td>
+                <td>S***** M*******<br><small class="muted">ID: 37****85</small></td>
+                <td><b>Nutritionist</b></td>
+                <td>2026-09-16T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>010******30<br><small class="muted">s*******o@gmail.com</small></td>
+                <td>11 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0017</b></td>
+                <td>N**** N****<br><small class="muted">ID: 39****20</small></td>
+                <td><b>Pet Scan</b></td>
+                <td>2026-09-16T10:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>254*******07<br><small class="muted">n********y@gmail.com</small></td>
+                <td>28 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0040</b></td>
+                <td>K***** J****** W*****<br><small class="muted">ID: 40****33</small></td>
+                <td><b>Neurosurgery</b></td>
+                <td>2026-09-17T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****83<br><small class="muted">w********y@gmail.com</small></td>
+                <td>10 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0026</b></td>
+                <td>M****** K****<br><small class="muted">ID: 42****26</small></td>
+                <td><b>Optical</b></td>
+                <td>2026-09-17T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>074*****93<br><small class="muted">m*******k@yahoo.com</small></td>
+                <td>10 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0036</b></td>
+                <td>I**** S*****<br><small class="muted">ID: 63****17</small></td>
+                <td><b>Nutritionist</b></td>
+                <td>2026-09-17T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****84<br><small class="muted">s*********n@gmail.com</small></td>
+                <td>14 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0024</b></td>
+                <td>M****** K****<br><small class="muted">ID: 42****26</small></td>
+                <td><b>Optical</b></td>
+                <td>2026-09-18T09:00:00</td>
+                <td><span class="badge badge-cancelled">CANCELLED</span></td>
+                <td>074*****93<br><small class="muted">m*******k@yahoo.com</small></td>
+                <td>8 min</td>
+                <td>Patient request</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0034</b></td>
+                <td>K**** M******<br><small class="muted">ID: 21****59</small></td>
+                <td><b>General Check-up</b></td>
+                <td>2026-09-18T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****92<br><small class="muted">m*******p@gmail.com</small></td>
+                <td>8 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0023</b></td>
+                <td>M****** K****<br><small class="muted">ID: 42****26</small></td>
+                <td><b>Optical</b></td>
+                <td>2026-09-18T09:30:00</td>
+                <td><span class="badge badge-cancelled">CANCELLED</span></td>
+                <td>074*****93<br><small class="muted">m*******k@yahoo.com</small></td>
+                <td>8 min</td>
+                <td>Patient request</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0025</b></td>
+                <td>M****** K****<br><small class="muted">ID: 42****26</small></td>
+                <td><b>Optical</b></td>
+                <td>2026-09-18T10:00:00</td>
+                <td><span class="badge badge-cancelled">CANCELLED</span></td>
+                <td>074*****93<br><small class="muted">m*******k@yahoo.com</small></td>
+                <td>20 min</td>
+                <td>Patient request</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0003</b></td>
+                <td>K***** M******<br><small class="muted">ID: 33****98</small></td>
+                <td><b>Physician</b></td>
+                <td>2026-09-18T16:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****28<br><small class="muted">c*******i@gmail.com</small></td>
+                <td>12 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0019</b></td>
+                <td>N**** K****<br><small class="muted">ID: 18****29</small></td>
+                <td><b>Daktari Wa Macho</b></td>
+                <td>2026-09-18T16:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>254*******81<br><small class="muted">n********4@gmail.com</small></td>
+                <td>12 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0011</b></td>
+                <td>S***** W******<br><small class="muted">ID: 36****41</small></td>
+                <td><b>Optical</b></td>
+                <td>2026-09-18T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****49<br><small class="muted">w*******8@gmail.com</small></td>
+                <td>12 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0031</b></td>
+                <td>H***** A*****<br><small class="muted">ID: 21***95</small></td>
+                <td><b>Gaenacology</b></td>
+                <td>2026-09-20T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>073*****04<br><small class="muted">a**********n@gmail.com</small></td>
+                <td>3 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0014</b></td>
+                <td>S**** K****<br><small class="muted">ID: 36****78</small></td>
+                <td><b>Urology</b></td>
+                <td>2026-09-22T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****96<br><small class="muted">s********1@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0021</b></td>
+                <td>E*** N****<br><small class="muted">ID: 28****76</small></td>
+                <td><b>Nephrology</b></td>
+                <td>2026-09-22T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****05<br><small class="muted">e*********a@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0022</b></td>
+                <td>E*** N****<br><small class="muted">ID: 28****76</small></td>
+                <td><b>Nephrology</b></td>
+                <td>2026-09-22T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****05<br><small class="muted">e*********a@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0033</b></td>
+                <td>A*** H*****<br><small class="muted">ID: 47***62</small></td>
+                <td><b>Oncologist</b></td>
+                <td>2026-09-22T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>071*****04<br><small class="muted">a*********n@gmail.com</small></td>
+                <td>19 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0005</b></td>
+                <td>N****<br><small class="muted">ID: 45****45</small></td>
+                <td><b>checkup</b></td>
+                <td>2026-09-24T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>+254*******85<br><small class="muted">n*********7@gmail.com</small></td>
+                <td>0 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0041</b></td>
+                <td>E****** R***<br><small class="muted">ID: 48****64</small></td>
+                <td><b>Dentistry</b></td>
+                <td>2026-09-29T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>078*****36<br><small class="muted">z********0@gmail.com</small></td>
+                <td>13 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0015</b></td>
+                <td>H**** M******<br><small class="muted">ID: 60****37</small></td>
+                <td><b>Optician</b></td>
+                <td>2026-09-29T16:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>078*****39<br><small class="muted">m*******r@gmail.com</small></td>
+                <td>19 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0037</b></td>
+                <td>V***** A***** M*****<br><small class="muted">ID: 29****86</small></td>
+                <td><b>Physiotherapist</b></td>
+                <td>2026-09-30T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>073*****36<br><small class="muted">a*******k@gmail.com</small></td>
+                <td>11 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0012</b></td>
+                <td>W***** K******<br><small class="muted">ID: 46****32</small></td>
+                <td><b>Dentistry</b></td>
+                <td>2026-10-02T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****09<br><small class="muted">w******w@gmail.com</small></td>
+                <td>8 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0042</b></td>
+                <td>J***** N******<br><small class="muted">ID: 79****42</small></td>
+                <td><b>Pet Scan</b></td>
+                <td>2026-10-02T10:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>077*****18<br><small class="muted">n*******b@gmail.com</small></td>
+                <td>20 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0029</b></td>
+                <td>J**** W*** W****<br><small class="muted">ID: 75***82</small></td>
+                <td><b>Orthopedic</b></td>
+                <td>2026-10-05T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>010*****27<br><small class="muted">w********o@gmail.com</small></td>
+                <td>14 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0016</b></td>
+                <td>M****** T*****<br><small class="muted">ID: 36**41</small></td>
+                <td><b>Imaging</b></td>
+                <td>2026-10-05T09:30:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>254*******82<br><small class="muted">t************t@gmail.com</small></td>
+                <td>14 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0030</b></td>
+                <td>J**** K******<br><small class="muted">ID: 50***62</small></td>
+                <td><b>Physician</b></td>
+                <td>2026-10-05T16:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>078*****29<br><small class="muted">k*******o@gmail.com</small></td>
+                <td>22 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0035</b></td>
+                <td>J**** A*****<br><small class="muted">ID: 49***82</small></td>
+                <td><b>Urology</b></td>
+                <td>2026-10-08T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>070*****92<br><small class="muted">a******b@yahoo.com</small></td>
+                <td>10 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0039</b></td>
+                <td>R***** L** A******<br><small class="muted">ID: 39****06</small></td>
+                <td><b>Gaenacologist</b></td>
+                <td>2026-10-23T10:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****73<br><small class="muted">a********g@gmail.com</small></td>
+                <td>20 min</td>
+                <td>-</td>
+            </tr>
+            
+            <tr>
+                <td><b>APT_0020</b></td>
+                <td>i*** h*** b*** p******<br><small class="muted">ID: 21***27</small></td>
+                <td><b>General Check Up</b></td>
+                <td>2026-10-30T09:00:00</td>
+                <td><span class="badge badge-confirmed">CONFIRMED</span></td>
+                <td>072*****78<br><small class="muted">t*********3@gmail.com</small></td>
+                <td>8 min</td>
+                <td>-</td>
+            </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SECTION 8: VISITOR IP AUDIT LOG -->
+<div class="card">
+    <h2>🌐 Unique Visitor IP Audit Trail</h2>
+    <p class="muted">Audited client IP addresses tracking platform interaction frequency and engagement timestamps.</p>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Client IP Address</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                    <th>Hit Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-13T18:11:09.570295+00:00</td>
+                <td>2026-09-13T18:17:08.270683+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-13T18:04:54.857926+00:00</td>
+                <td>2026-09-13T18:09:47.471255+00:00</td>
+                <td><b>5</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>41.90.***.***</code></td>
+                <td>2026-09-10T09:21:58.024910+00:00</td>
+                <td>2026-09-13T17:04:54.676753+00:00</td>
+                <td><b>32</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>103.214.***.***</code></td>
+                <td>2026-09-13T09:52:27.281911+00:00</td>
+                <td>2026-09-13T09:56:57.781216+00:00</td>
+                <td><b>5</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.127.***.***</code></td>
+                <td>2026-09-13T09:05:55.220136+00:00</td>
+                <td>2026-09-13T09:12:35.713418+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>45.83.***.***</code></td>
+                <td>2026-09-13T08:55:31.611083+00:00</td>
+                <td>2026-09-13T09:01:51.013135+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>84.252.***.***</code></td>
+                <td>2026-09-13T08:49:37.773276+00:00</td>
+                <td>2026-09-13T08:53:43.997150+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>188.240.***.***</code></td>
+                <td>2026-09-13T07:11:25.804675+00:00</td>
+                <td>2026-09-13T07:20:38.088622+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>149.50.***.***</code></td>
+                <td>2026-09-13T06:22:02.471336+00:00</td>
+                <td>2026-09-13T06:32:08.559118+00:00</td>
+                <td><b>11</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-13T04:07:26.318840+00:00</td>
+                <td>2026-09-13T04:14:31.712703+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-12T19:52:06.164403+00:00</td>
+                <td>2026-09-12T20:01:39.996729+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-12T13:00:37.933522+00:00</td>
+                <td>2026-09-12T13:07:54.331830+00:00</td>
+                <td><b>8</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-12T12:29:33.203534+00:00</td>
+                <td>2026-09-12T12:36:27.140118+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-12T12:17:51.943728+00:00</td>
+                <td>2026-09-12T12:25:35.625524+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-12T09:40:43.575809+00:00</td>
+                <td>2026-09-12T09:48:56.638286+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>103.214.***.***</code></td>
+                <td>2026-09-12T07:11:04.163117+00:00</td>
+                <td>2026-09-12T07:16:58.120192+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-12T07:05:32.581459+00:00</td>
+                <td>2026-09-12T07:09:34.474314+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>41.90.***.***</code></td>
+                <td>2026-09-11T15:48:18.849146+00:00</td>
+                <td>2026-09-11T15:52:03.237212+00:00</td>
+                <td><b>3</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-11T11:52:30.612631+00:00</td>
+                <td>2026-09-11T11:58:43.399034+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>106.254.***.***</code></td>
+                <td>2026-09-11T11:40:27.057541+00:00</td>
+                <td>2026-09-11T11:48:56.913142+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-11T09:33:13.389306+00:00</td>
+                <td>2026-09-11T09:39:28.978661+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-11T06:48:44.267245+00:00</td>
+                <td>2026-09-11T06:55:04.857811+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>135.136.***.***</code></td>
+                <td>2026-09-11T02:59:08.828776+00:00</td>
+                <td>2026-09-11T03:03:31.938131+00:00</td>
+                <td><b>4</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>39.121.***.***</code></td>
+                <td>2026-09-11T02:07:34.107802+00:00</td>
+                <td>2026-09-11T02:09:46.053255+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-10T11:56:09.709539+00:00</td>
+                <td>2026-09-10T12:00:34.127074+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>135.136.***.***</code></td>
+                <td>2026-09-10T07:39:38.353634+00:00</td>
+                <td>2026-09-10T07:48:43.113842+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-09T19:57:47.503433+00:00</td>
+                <td>2026-09-09T20:07:14.011729+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>188.214.***.***</code></td>
+                <td>2026-09-09T13:00:46.701398+00:00</td>
+                <td>2026-09-09T13:58:15.341411+00:00</td>
+                <td><b>34</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>193.9.***.***</code></td>
+                <td>2026-09-09T11:06:18.159140+00:00</td>
+                <td>2026-09-09T11:14:49.604967+00:00</td>
+                <td><b>5</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-09T08:49:06.823279+00:00</td>
+                <td>2026-09-09T09:00:46.140323+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>197.248.***.***</code></td>
+                <td>2026-09-09T06:25:44.823403+00:00</td>
+                <td>2026-09-09T06:42:33.834946+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-09T05:58:49.216310+00:00</td>
+                <td>2026-09-09T06:05:29.511857+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>41.80.***.***</code></td>
+                <td>2026-09-09T05:18:58.121102+00:00</td>
+                <td>2026-09-09T05:23:22.911534+00:00</td>
+                <td><b>3</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>196.197.***.***</code></td>
+                <td>2026-09-09T04:58:26.918689+00:00</td>
+                <td>2026-09-09T05:03:20.508871+00:00</td>
+                <td><b>6</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>196.197.***.***</code></td>
+                <td>2026-09-09T01:47:38.544695+00:00</td>
+                <td>2026-09-09T01:56:24.122556+00:00</td>
+                <td><b>11</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-08T05:25:34.493680+00:00</td>
+                <td>2026-09-08T23:40:09.751012+00:00</td>
+                <td><b>15</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-08T14:27:33.509469+00:00</td>
+                <td>2026-09-08T14:33:17.751344+00:00</td>
+                <td><b>5</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-08T11:22:02.104781+00:00</td>
+                <td>2026-09-08T11:31:41.821427+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-08T09:58:04.408544+00:00</td>
+                <td>2026-09-08T10:07:36.888700+00:00</td>
+                <td><b>10</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>102.210.***.***</code></td>
+                <td>2026-09-08T09:31:58.949091+00:00</td>
+                <td>2026-09-08T09:46:11.254553+00:00</td>
+                <td><b>4</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>39.121.***.***</code></td>
+                <td>2026-09-08T07:14:25.811295+00:00</td>
+                <td>2026-09-08T07:49:58.183952+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-08T07:24:34.372277+00:00</td>
+                <td>2026-09-08T07:34:07.962012+00:00</td>
+                <td><b>9</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-08T06:26:49.520282+00:00</td>
+                <td>2026-09-08T06:32:14.460723+00:00</td>
+                <td><b>5</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-08T04:36:38.873235+00:00</td>
+                <td>2026-09-08T04:44:12.652673+00:00</td>
+                <td><b>8</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>102.68.***.***</code></td>
+                <td>2026-09-07T20:28:00.696973+00:00</td>
+                <td>2026-09-07T20:29:58.298884+00:00</td>
+                <td><b>4</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>74.118.***.***</code></td>
+                <td>2026-09-07T09:37:41.696087+00:00</td>
+                <td>2026-09-07T14:37:00.637159+00:00</td>
+                <td><b>20</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>102.22.***.***</code></td>
+                <td>2026-09-07T13:31:08.690443+00:00</td>
+                <td>2026-09-07T13:31:55.222214+00:00</td>
+                <td><b>3</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>79.135.***.***</code></td>
+                <td>2026-09-07T13:05:04.212219+00:00</td>
+                <td>2026-09-07T13:12:12.637179+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>41.204.***.***</code></td>
+                <td>2026-09-07T12:55:21.370363+00:00</td>
+                <td>2026-09-07T13:05:33.341032+00:00</td>
+                <td><b>7</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>105.164.***.***</code></td>
+                <td>2026-09-07T12:36:44.400246+00:00</td>
+                <td>2026-09-07T12:36:44.400246+00:00</td>
+                <td><b>1</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>197.232.***.***</code></td>
+                <td>2026-09-07T12:25:31.558743+00:00</td>
+                <td>2026-09-07T12:25:31.558743+00:00</td>
+                <td><b>1</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>41.186.***.***</code></td>
+                <td>2026-09-07T12:19:18.322989+00:00</td>
+                <td>2026-09-07T12:19:18.322989+00:00</td>
+                <td><b>1</b></td>
+            </tr>
+            
+            <tr>
+                <td><code>39.121.***.***</code></td>
+                <td>2026-09-07T09:56:05.982271+00:00</td>
+                <td>2026-09-07T12:18:06.733689+00:00</td>
+                <td><b>4</b></td>
+            </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SECTION 9: USER FEEDBACK & EVALUATION RECORDS -->
+<div class="card">
+    <h2>📝 User Evaluation & Feedback Records</h2>
+    <p class="muted">Structured patient feedback responses evaluating usability, accuracy, queue utility, and satisfaction.</p>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Submitted By</th>
+                    <th>Rating</th>
+                    <th>Booking Success</th>
+                    <th>Info Accurate</th>
+                    <th>Effort (1-5)</th>
+                    <th>User Comment / Feedback</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td><b>#53</b></td>
+                <td>m******z@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>No</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: No
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: Some few responses were not smooth
+Additional comments: Keep trying</td>
+                <td><small>2026-09-13T18:17:08</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#52</b></td>
+                <td>h*********3@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Not applicable</td>
+                <td>No</td>
+                <td>3</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: No
+Knowledge-base honesty: No
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: More than once
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: Swahili questions had some wrong answers.
+Additional comments:</td>
+                <td><small>2026-09-13T18:09:47</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#51</b></td>
+                <td>m*******y@yahoo.com<br><small class="muted">103.214.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Not applicable</td>
+                <td>No</td>
+                <td>3</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: No
+Knowledge-base honesty: No
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: More than once
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: The answers to my questions were incorrect.
+Additional comments: Work on the accuracy</td>
+                <td><small>2026-09-13T09:56:57</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#50</b></td>
+                <td>n*******b@gmail.com<br><small class="muted">79.127.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Partly
+Request interpretation errors: More than once
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: Answers in swahili were inconsistent. Change to English was not very smooth.
+Additional comments: The interface is good and simple.</td>
+                <td><small>2026-09-13T09:12:35</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#49</b></td>
+                <td>z********0@gmail.com<br><small class="muted">45.83.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: Quick response to questions.
+Additional comments: Very useful application.</td>
+                <td><small>2026-09-13T09:01:51</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#48</b></td>
+                <td>e********i@gmail.com<br><small class="muted">84.252.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Partly</td>
+                <td>3</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: Once
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: Questions asked in swahili did not receive the correct response.
+Additional comments: Enhance swahili responses.</td>
+                <td><small>2026-09-13T08:53:43</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#47</b></td>
+                <td>w********y@gmail.com<br><small class="muted">188.240.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: No
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: One of my questions was given a wrong answer.
+Additional comments: The intention is good. I did not try in swahili but it&#x27;s nice to know that the option is there. You can add more african languages.</td>
+                <td><small>2026-09-13T07:20:38</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#46</b></td>
+                <td>a********g@gmail.com<br><small class="muted">149.50.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: It was a nice experience but I would have preferred to see more available booking slots.
+Additional comments: I like the simplicity of the system.</td>
+                <td><small>2026-09-13T06:32:08</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#45</b></td>
+                <td>s***********l@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: It loaded a bit slowly at first.
+Additional comments: Impressive. Keep it up.</td>
+                <td><small>2026-09-13T04:14:31</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#44</b></td>
+                <td>s*******o@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Yes</td>
+                <td>Partly</td>
+                <td>3</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: No
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Partly
+Request interpretation errors: Once
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: Failed to switch from English to swahili, answered some questions incorrecty
+Additional comments: Good idea but it needs more improvements</td>
+                <td><small>2026-09-12T20:01:39</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#43</b></td>
+                <td>a*******k@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: It was nice interacting in swahili.
+Additional comments:</td>
+                <td><small>2026-09-12T13:07:54</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#42</b></td>
+                <td>m********n@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Partly</td>
+                <td>3</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: Once
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: I asked a question in swahili but it gave me a wrong answer
+Additional comments: Need to improve the accuracy and quality of responses.</td>
+                <td><small>2026-09-12T12:36:27</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#41</b></td>
+                <td>s*********n@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: 1 question was answered correctly but I believe it showed the wrong source
+Additional comments: Useful application</td>
+                <td><small>2026-09-12T12:25:35</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#40</b></td>
+                <td>a******b@yahoo.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>4</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: It was a bit slow to start the system
+Additional comments: It can work well in hospitals</td>
+                <td><small>2026-09-12T09:48:56</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#39</b></td>
+                <td>a***********9@gmail.com<br><small class="muted">103.214.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: Some questions were answered incorrectly
+Additional comments: Work on improving the responses</td>
+                <td><small>2026-09-12T07:16:58</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#38</b></td>
+                <td>m*******p@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>5</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: Nice experience
+Additional comments:</td>
+                <td><small>2026-09-12T07:09:34</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#37</b></td>
+                <td>a*********n@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>4</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: Once
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 4/5
+Confidence improvement: The bot should answer the question as it has been asked when trying to book an appointment.
+Additional comments: Work on making the bot response better when asking for a booking</td>
+                <td><small>2026-09-11T11:58:43</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#36</b></td>
+                <td>j******2@gmail.com<br><small class="muted">106.254.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: No
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: 2 of my questions in swahili were answered incorrectly.
+Additional comments: Improve the swahili responses and sources.</td>
+                <td><small>2026-09-11T11:48:56</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#35</b></td>
+                <td>a**********n@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: The system failed to answer 1 question.
+Additional comments:</td>
+                <td><small>2026-09-11T09:39:28</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#34</b></td>
+                <td>k*******o@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>5</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: Slightly slow opening the link
+Additional comments: I like the swahili language</td>
+                <td><small>2026-09-11T06:55:04</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#33</b></td>
+                <td>k*********m@gmail.com<br><small class="muted">135.136.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: For one question, I got the correct answer but I think it cited the wrong source.
+Additional comments: Good idea</td>
+                <td><small>2026-09-11T03:03:31</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#32</b></td>
+                <td>w********o@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>4</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: I think the conversation quality can be made to be better
+Additional comments: Nice interface</td>
+                <td><small>2026-09-10T12:00:34</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#31</b></td>
+                <td>b******s@gmail.com<br><small class="muted">41.90.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>No</td>
+                <td>Not applicable</td>
+                <td>3</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: No
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 3/5
+Confidence improvement: The app should ask me what service I&#x27;m looking for first. 
+
+If available, proceed with the booking. 
+If not, advise otherwise.
+
+Not my personal details first.
+Additional comments:</td>
+                <td><small>2026-09-10T09:40:29</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#30</b></td>
+                <td>k**********n@gmail.com<br><small class="muted">135.136.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 5/5
+Confidence improvement: Improve speed of the system when opening it
+Additional comments: I like that I can use both English and Swahili</td>
+                <td><small>2026-09-10T07:48:43</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#29</b></td>
+                <td>r*******i@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Yes
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: The app said service unavailable at first but worked after refreshing, the booking sequence can be improved.
+Additional comments: The app is ok. Simple interface.</td>
+                <td><small>2026-09-09T20:07:14</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#28</b></td>
+                <td>m*******k@yahoo.com<br><small class="muted">188.214.***.***</small></td>
+                <td><span class="badge badge-primary">2 / 5</span></td>
+                <td>No</td>
+                <td>Not applicable</td>
+                <td>2</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: No
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Partly
+Queue/slot recommendations: No
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 2/5
+Confidence improvement: Could not book my appointment.
+Additional comments: Check the booking function.</td>
+                <td><small>2026-09-09T13:07:54</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#27</b></td>
+                <td>L**********i@gmail.com<br><small class="muted">193.9.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: Enhancement of language quality but it&#x27;s a nice app
+Additional comments:</td>
+                <td><small>2026-09-09T11:14:49</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#26</b></td>
+                <td>e*********a@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Partly</td>
+                <td>Partly</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Partly
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: Once
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: System confirmed my booking but informed me there was another booking at the same time so I changed successfully, I asked a question about where to get transportation but it asked me what service I wanted to book.
+Additional comments: Improve the response and reject a booking if it conflicts with another one.</td>
+                <td><small>2026-09-09T09:00:46</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#25</b></td>
+                <td>t*********3@gmail.com<br><small class="muted">197.248.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Yes
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: no change
+Additional comments: the system is efficient</td>
+                <td><small>2026-09-09T06:42:33</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#24</b></td>
+                <td>n********4@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>5</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: No
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: I booked an appointment seamlessly
+Additional comments:</td>
+                <td><small>2026-09-09T06:05:29</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#23</b></td>
+                <td>w*******b@gmail.com<br><small class="muted">196.197.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>5</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: Conversation was seamless.
+Additional comments: Increase the number of available booking slots.</td>
+                <td><small>2026-09-09T05:03:20</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#22</b></td>
+                <td>n********y@gmail.com<br><small class="muted">196.197.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Partly
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: Interactions between kiswahili and english should be improved
+Additional comments: It is nice to see a chatbot that can actually handle appointments.</td>
+                <td><small>2026-09-09T01:56:24</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#21</b></td>
+                <td>s*********o@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Not applicable</td>
+                <td>No</td>
+                <td>3</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: No
+Knowledge-base honesty: Yes
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: Some of the information given was inaccurate and some was unavailable.
+Additional comments:</td>
+                <td><small>2026-09-08T23:40:09</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#20</b></td>
+                <td>a**********9@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Not applicable</td>
+                <td>No</td>
+                <td>3</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: No
+Knowledge-base honesty: No
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: Questions about IMIC are not available.
+Additional comments: Include IMIC information.</td>
+                <td><small>2026-09-08T14:33:17</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#19</b></td>
+                <td>t************t@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 4/5
+Confidence improvement: I asked a question about who is the medical director but the assistant didn&#x27;t have that information. I changed the question to director clinical and it gave the correct answer.
+Additional comments: Maybe work more on the responses especially for information not available in the system.</td>
+                <td><small>2026-09-08T11:31:41</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#18</b></td>
+                <td>m*******r@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Yes</td>
+                <td>Partly</td>
+                <td>3</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: Ask for either add passport/alien numbers as options.
+
+I got a service unavailable error at one time. Improve system performance.
+Additional comments: I like the ides but there is room for improvement.</td>
+                <td><small>2026-09-08T10:07:36</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#17</b></td>
+                <td>j**********a@gmail.com<br><small class="muted">39.121.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>3</td>
+                <td>Functions used: Appointment booking, Hospital information / customer support, Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Yes
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: i am comfortable with them
+Additional comments: its a good system and can be helpful in the hospital</td>
+                <td><small>2026-09-08T07:49:58</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#16</b></td>
+                <td>s********1@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>3</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: When I said hello, I wish to book an appointment, the response was okay but a bit ambiguous. The flow of the responses can be improved.
+Additional comments: Good but needs more refinements.</td>
+                <td><small>2026-09-08T07:34:07</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#15</b></td>
+                <td>v***********e@yahoo.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: System took some time to open
+Additional comments: I like the interface. It&#x27;s easy to use</td>
+                <td><small>2026-09-08T06:32:14</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#14</b></td>
+                <td>o************n@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 4/5
+Confidence improvement: Improve the style of responses.
+Additional comments:</td>
+                <td><small>2026-09-08T05:30:20</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#13</b></td>
+                <td>w******w@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: The chat assistant replied with a mixture of swahili and english text even though all my questions were in swahili.
+Additional comments: Good potential.</td>
+                <td><small>2026-09-08T04:44:12</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#12</b></td>
+                <td>w*******8@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Not applicable</td>
+                <td>4</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Not applicable
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: The system was a bit slow to start. 
+Some improvements are necessary.
+Additional comments: Nice idea.</td>
+                <td><small>2026-09-07T14:37:00</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#11</b></td>
+                <td>f*********h@gmail.com<br><small class="muted">79.135.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>4</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Partly
+Request interpretation errors: No
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 4/5
+Confidence improvement: The app switched from English to swahili once without me triggering the change but it responded with what I asked.
+Additional comments:</td>
+                <td><small>2026-09-07T13:12:12</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#10</b></td>
+                <td>s*****o@gmail.com<br><small class="muted">74.118.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: The user interface was easy to use.
+Additional comments: Improve the response speed.</td>
+                <td><small>2026-09-07T12:41:37</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#9</b></td>
+                <td>l******9@gmail.com<br><small class="muted">105.161.***.***</small></td>
+                <td><span class="badge badge-primary">2 / 5</span></td>
+                <td>No</td>
+                <td>Partly</td>
+                <td>2</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: No
+Information accuracy and official sourcing: Partly
+Knowledge-base honesty: No
+Queue/slot recommendations: Not applicable
+Language consistency: No
+Request interpretation errors: More than once
+Personal-details concerns: Yes
+Natural/low-effort rating: 2/5
+Confidence improvement: Navigation
+Additional comments: Not very user friendly</td>
+                <td><small>2026-09-07T07:49:07</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#8</b></td>
+                <td>q*********o@gmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">2 / 5</span></td>
+                <td>Not applicable</td>
+                <td>Yes</td>
+                <td>2</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Not applicable
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Yes
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 2/5
+Confidence improvement: I&#x27;d prefer if the system was more friendly and answered  more specific to the question.
+Additional comments: It was quite smooth.</td>
+                <td><small>2026-09-07T06:00:54</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#7</b></td>
+                <td>d******i@gmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Not applicable
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: Not at all
+Additional comments: None</td>
+                <td><small>2026-09-07T04:43:00</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#6</b></td>
+                <td>p***r@mail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">1 / 5</span></td>
+                <td>No</td>
+                <td>No</td>
+                <td>1</td>
+                <td>Functions used: Both, Appointment booking, Hospital information / customer support
+Booking completion and confirmation: No
+Information accuracy and official sourcing: No
+Knowledge-base honesty: No
+Queue/slot recommendations: No
+Language consistency: No
+Request interpretation errors: More than once
+Personal-details concerns: Yes
+Natural/low-effort rating: 1/5
+Confidence improvement: It needs more training on internal data and be time aware.
+Additional comments:</td>
+                <td><small>2026-09-07T03:33:05</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#5</b></td>
+                <td>n*********7@gmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>5</td>
+                <td>Functions used: Appointment booking, Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: The system works well and the AI chatbot gave back honest answers
+Additional comments: The colour red when filling this feedback report is alarming. Since it&#x27;s a hospital system I was worried if I had done something wrong. A gentler color especially blue - consistent with the system design, would be better.</td>
+                <td><small>2026-09-07T02:23:06</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#4</b></td>
+                <td>l****w@rocketmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">5 / 5</span></td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>Functions used: Appointment booking
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: No
+Knowledge-base honesty: No
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 5/5
+Confidence improvement: It was perfwct
+Additional comments: On the ai chatbot kindly improve by providing answers rather than giving links as answers.</td>
+                <td><small>2026-09-06T14:08:19</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#3</b></td>
+                <td>c*******i@gmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Not applicable
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: No
+Natural/low-effort rating: 4/5
+Confidence improvement: I needed an email confirmation of my booking.
+Additional comments: Nice app.</td>
+                <td><small>2026-09-06T13:23:40</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#2</b></td>
+                <td>t********p@gmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">3 / 5</span></td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>Functions used: Hospital information / customer support
+Booking completion and confirmation: No
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Partly
+Queue/slot recommendations: Useful, but I chose another time
+Language consistency: Yes
+Request interpretation errors: Once
+Personal-details concerns: No
+Natural/low-effort rating: 3/5
+Confidence improvement: I’d feel much more confident if the app clearly confirmed the booking in real time and showed the exact hospital, department, doctor, date, and appointment time, with an easy way to cancel or reschedule. This would reduce the risk of arriving at the hospital with incorrect or missing booking information.
+Additional comments: Overall, the app is easy to understand and has a straightforward booking process. Adding clearer booking confirmations, better error messages, and an easy way to modify or cancel appointments would make the experience more reliable and reassuring for patients.</td>
+                <td><small>2026-09-06T10:39:06</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#1</b></td>
+                <td>k******m@gmail.com<br><small class="muted">74.220.***.***</small></td>
+                <td><span class="badge badge-primary">4 / 5</span></td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>Functions used: Both
+Booking completion and confirmation: Yes
+Information accuracy and official sourcing: Yes
+Knowledge-base honesty: Yes
+Queue/slot recommendations: Yes, I chose a lower-wait slot
+Language consistency: Yes
+Request interpretation errors: No
+Personal-details concerns: Some concerns
+Natural/low-effort rating: 4/5
+Confidence improvement: Improve the interface.
+Additional comments: It&#x27;s a nice system.</td>
+                <td><small>2026-09-06T10:22:30</small></td>
+            </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SECTION 10: EMAIL NOTIFICATION AUDIT -->
+<div class="card">
+    <h2>📧 Patient Email Confirmation Delivery Logs</h2>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Log ID</th>
+                    <th>Appointment ID</th>
+                    <th>Recipient Email</th>
+                    <th>Subject</th>
+                    <th>Delivery Status</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td><b>#40</b></td>
+                <td>APT_0042</td>
+                <td>n*******b@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0042</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-13T09:10:21</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#39</b></td>
+                <td>APT_0041</td>
+                <td>z********0@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0041</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-13T08:59:16</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#38</b></td>
+                <td>APT_0040</td>
+                <td>w********y@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0040</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-13T07:17:10</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#37</b></td>
+                <td>APT_0039</td>
+                <td>a********g@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0039</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-13T06:29:06</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#36</b></td>
+                <td>APT_0038</td>
+                <td>s*******o@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0038</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-12T19:58:31</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#35</b></td>
+                <td>APT_0037</td>
+                <td>a*******k@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0037</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-12T13:05:46</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#34</b></td>
+                <td>APT_0036</td>
+                <td>s*********n@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0036</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-12T12:23:37</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#33</b></td>
+                <td>APT_0035</td>
+                <td>a******b@yahoo.com</td>
+                <td>Hospital Appointment Confirmation - APT_0035</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-12T09:47:01</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#32</b></td>
+                <td>APT_0034</td>
+                <td>m*******p@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0034</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-12T07:08:05</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#31</b></td>
+                <td>APT_0033</td>
+                <td>a*********n@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0033</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-11T11:55:37</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#30</b></td>
+                <td>APT_0032</td>
+                <td>j******2@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0032</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-11T11:46:55</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#29</b></td>
+                <td>APT_0031</td>
+                <td>a**********n@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0031</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-11T09:37:57</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#28</b></td>
+                <td>APT_0030</td>
+                <td>k*******o@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0030</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-11T06:52:21</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#27</b></td>
+                <td>APT_0029</td>
+                <td>w********o@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0029</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-10T11:58:43</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#26</b></td>
+                <td>APT_0028</td>
+                <td>k**********n@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0028</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-10T07:45:28</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#25</b></td>
+                <td>APT_0027</td>
+                <td>r*******i@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0027</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T20:02:28</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#24</b></td>
+                <td>APT_0026</td>
+                <td>m*******k@yahoo.com</td>
+                <td>Hospital Appointment Confirmation - APT_0026</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T13:29:04</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#23</b></td>
+                <td>APT_0025</td>
+                <td>m*******k@yahoo.com</td>
+                <td>Hospital Appointment Confirmation - APT_0025</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T13:05:34</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#22</b></td>
+                <td>APT_0024</td>
+                <td>m*******k@yahoo.com</td>
+                <td>Hospital Appointment Confirmation - APT_0024</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T13:05:24</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#21</b></td>
+                <td>APT_0023</td>
+                <td>m*******k@yahoo.com</td>
+                <td>Hospital Appointment Confirmation - APT_0023</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T13:04:18</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#20</b></td>
+                <td>APT_0022</td>
+                <td>e*********a@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0022</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T08:53:51</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#19</b></td>
+                <td>APT_0021</td>
+                <td>e*********a@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0021</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T08:52:53</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#18</b></td>
+                <td>APT_0020</td>
+                <td>t*********3@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0020</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T06:38:36</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#17</b></td>
+                <td>APT_0019</td>
+                <td>n********4@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0019</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T06:02:41</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#16</b></td>
+                <td>APT_0018</td>
+                <td>w*******b@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0018</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T05:01:26</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#15</b></td>
+                <td>APT_0017</td>
+                <td>n********y@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0017</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-09T01:53:24</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#14</b></td>
+                <td>APT_0016</td>
+                <td>t************t@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0016</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-08T11:27:13</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#13</b></td>
+                <td>APT_0015</td>
+                <td>m*******r@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0015</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-08T10:02:55</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#12</b></td>
+                <td>APT_0014</td>
+                <td>s********1@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0014</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-08T07:28:11</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#11</b></td>
+                <td>APT_0013</td>
+                <td>o************n@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0013</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-08T05:28:28</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#10</b></td>
+                <td>APT_0012</td>
+                <td>w******w@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0012</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-08T04:40:50</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#9</b></td>
+                <td>APT_0011</td>
+                <td>w*******8@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0011</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T14:34:33</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#8</b></td>
+                <td>APT_0010</td>
+                <td>f*********h@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0010</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T13:09:08</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#7</b></td>
+                <td>APT_0009</td>
+                <td>o*********k@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0009</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T13:05:33</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#6</b></td>
+                <td>APT_0008</td>
+                <td>s*****o@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0008</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T12:36:53</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#5</b></td>
+                <td>APT_0007</td>
+                <td>j********i@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0007</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T04:43:42</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#4</b></td>
+                <td>APT_0006</td>
+                <td>j********i@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0006</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T04:42:05</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#3</b></td>
+                <td>APT_0005</td>
+                <td>n*********7@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0005</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-07T02:07:25</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#2</b></td>
+                <td>APT_0004</td>
+                <td>l****w@rocketmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0004</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-06T14:04:56</small></td>
+            </tr>
+            
+            <tr>
+                <td><b>#1</b></td>
+                <td>APT_0003</td>
+                <td>c*******i@gmail.com</td>
+                <td>Hospital Appointment Confirmation - APT_0003</td>
+                <td><span class="badge badge-skipped">SKIPPED</span></td>
+                <td><small>2026-09-06T12:48:59</small></td>
+            </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 40px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 20px;">
+    Hospital AI Assistant Management System &bull; Confidential Administrative & Research Artifact &bull; Generated on 2026-09-14T16:37:52.429808+00:00
+</div>
+
+</body>
+</html>
