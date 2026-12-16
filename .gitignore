@@ -171,3 +171,13 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# Patient data - never commit to any remote, private or not.
+# The queue extract holds 144,202 identifiable outpatient visit records, and the
+# notebook carries executed cell outputs derived from them.
+QUEUE TAT.xlsx
+Queue model.ipynb
+
+# Holds a hardcoded default admin credential. Reading it from the environment
+# and committing a template instead would be the better long-term fix.
+users_db.py
