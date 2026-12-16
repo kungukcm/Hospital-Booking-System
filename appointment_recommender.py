@@ -36,39 +36,87 @@ logger = logging.getLogger(__name__)
 
 
 class CongestionCategory:
-    """Congestion level categories with color coding"""
+    """Wait-time bands for scheduling guidance, plus a separate charter-compliance flag.
+
+    TWO SCHEMES ARE IN PLAY AND THEY MUST NOT BE MIXED IN ONE LABEL.
+
+    1. SCHEDULING BANDS (what `categorize` returns). These are the empirical
+       tertiles of slot-level mean waiting time on the hospital's own corrected
+       record, computed on the training partition alone and fixed before any model
+       was evaluated: 1,768 s (29.5 min) and 2,510 s (41.8 min). They describe where
+       a time window sits within THIS hospital's distribution, so they split the
+       bookable slots roughly evenly (32.6 / 34.5 / 33.0 per cent) and therefore
+       leave the recommender something to recommend.
+
+    2. CHARTER COMPLIANCE (`charter_status`). The 15- and 30-minute cut-points encode
+       two published commitments in the Citizen's Service Delivery Charter: specialist
+       outpatient consultation within 15 minutes, non-emergency triage within 30
+       minutes. These are normative, not distributional. On the corrected record
+       66.1% of bookable windows breach the 30-minute standard and 93.3% breach the
+       15-minute standard, so an interface that banded slots this way would mark two
+       thirds of its own offering "High" and could not function as a recommender.
+       That is a compliance finding about the hospital, not a defect of the scheme.
+
+    This interface previously used the charter cut-points as its scheduling bands,
+    which conflated the two: on a representative day it labelled 16 of 16 offered
+    slots "Low", a uniform answer that tells a patient nothing about choosing between
+    them. Scheduling now uses scheme 1; compliance is reported alongside, under its
+    own name, and takes no part in ranking.
+    """
+
+    # Scheduling bands: tertiles of the corrected training partition (minutes)
+    TERTILE_LOW_MAX = 29.5
+    TERTILE_MODERATE_MAX = 41.8
+
+    # Charter commitments (minutes)
+    CHARTER_CONSULTATION = 15
+    CHARTER_TRIAGE = 30
+
     LOW = {
         'level': 'Low',
-        'color': '🟢',
-        'emoji': '✅',
-        'description': 'Low congestion - minimal wait',
-        'threshold_max': 15
+        'color': '\U0001F7E2',
+        'emoji': '\u2705',
+        'description': 'Quieter than two thirds of this hospital\'s time windows (<=29.5 min)',
+        'threshold_max': TERTILE_LOW_MAX
     }
     MODERATE = {
         'level': 'Moderate',
-        'color': '🟡',
-        'emoji': '⚠️',
-        'description': 'Moderate congestion - some wait',
-        'threshold_min': 15,
-        'threshold_max': 30
+        'color': '\U0001F7E1',
+        'emoji': '\u26A0\uFE0F',
+        'description': 'Typical for this hospital (29.5-41.8 min)',
+        'threshold_min': TERTILE_LOW_MAX,
+        'threshold_max': TERTILE_MODERATE_MAX
     }
     HIGH = {
         'level': 'High',
-        'color': '🔴',
-        'emoji': '❌',
-        'description': 'High congestion - significant wait',
-        'threshold_min': 30
+        'color': '\U0001F534',
+        'emoji': '\u274C',
+        'description': 'Busier than two thirds of this hospital\'s time windows (>41.8 min)',
+        'threshold_min': TERTILE_MODERATE_MAX
     }
-    
+
     @staticmethod
     def categorize(wait_time: float) -> Dict:
-        """Categorize wait time into congestion level"""
-        if wait_time <= CongestionCategory.LOW['threshold_max']:
+        """Scheduling band: where this window sits in the hospital's own distribution."""
+        if wait_time <= CongestionCategory.TERTILE_LOW_MAX:
             return CongestionCategory.LOW
-        elif wait_time <= CongestionCategory.MODERATE['threshold_max']:
+        elif wait_time <= CongestionCategory.TERTILE_MODERATE_MAX:
             return CongestionCategory.MODERATE
         else:
             return CongestionCategory.HIGH
+
+    @staticmethod
+    def charter_status(wait_time: float) -> Dict:
+        """Compliance against the published service charter. Reported, never used to rank."""
+        if wait_time <= CongestionCategory.CHARTER_CONSULTATION:
+            return {'status': 'Meets', 'icon': '\u2713',
+                    'text': 'meets the 15-min consultation standard'}
+        elif wait_time <= CongestionCategory.CHARTER_TRIAGE:
+            return {'status': 'Triage only', 'icon': '\u2013',
+                    'text': 'within the 30-min triage standard'}
+        else:
+            return {'status': 'Breaches', 'icon': '\u2717',
+                    'text': 'breaches the 30-min triage standard'}
 
 
 class AppointmentRecommender:
